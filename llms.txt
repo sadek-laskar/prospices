@@ -1,0 +1,23 @@
+# ProSpices
+
+> ProSpices is an Indian spices and masala brand based in Bangalore, Karnataka. It sells pure ground spices and masala blends bought directly from farms, ground in small batches and packed without artificial colours, flavour enhancers or preservatives. It serves households, restaurants, hotels and food businesses.
+
+Founders: Sadek Laskar and Dilruba.
+Location: CV Raman Nagar, Bangalore 560093, Karnataka, India.
+Contact: hello@prospices.in, +91 87460 14976 (also on WhatsApp). Hours: Monday to Saturday, 9:00 AM to 6:00 PM IST.
+
+## Main pages
+
+- [Home](https://prospices.in/): Brand overview, product range, story, process, customer reviews, FAQ and contact form.
+- [Blog](https://prospices.in/blog): Guides on checking spice purity, storing spices and cooking with Indian masalas.
+
+## Products
+
+Turmeric Powder, Red Chilli Powder, Coriander Powder, Garam Masala, Kitchen King Masala, Biryani Masala, Cumin Powder and Black Pepper Powder. Retail pack sizes range from 50 g to 1 kg, and bulk orders for businesses start at 5 kg per product. See the product range at https://prospices.in/#products
+
+## Policies
+
+- [Shipping Policy](https://prospices.in/shipping-policy): Delivery areas, timelines and charges.
+- [Return Policy](https://prospices.in/return-policy): Returns, replacements and refunds.
+- [Privacy Policy](https://prospices.in/privacy-policy): How personal information is collected and used.
+- [Terms of Use](https://prospices.in/terms-of-use): Terms for using the website and placing orders.
