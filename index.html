@@ -1580,6 +1580,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .process-steps { grid-template-columns: 1fr 1fr; }
   .footer-bottom { flex-direction: column; text-align: center; }
 }
+  #spice-fall { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 </style>
   <script type="application/ld+json">
 {
@@ -1645,6 +1646,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   <div class="hero-bg"></div>
   <div class="hero-overlay"></div>
   <div class="hero-grain"></div>
+  <canvas id="spice-fall" aria-hidden="true"></canvas>
   <div class="container">
     <div class="hero-content">
       <div class="hero-badge">🌿 Farm to your kitchen. Zero chemicals. Infinite trust.</div>
@@ -2515,6 +2517,160 @@ document.querySelectorAll('.product-btn').forEach(btn => {
     }, 600);
   });
 });
+  // ─── FALLING SPICES (HERO) ───
+(function () {
+  const canvas = document.getElementById('spice-fall');
+  const hero = document.getElementById('hero');
+  if (!canvas || !hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx = canvas.getContext('2d');
+  const SPR = 72;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, parts = [], running = false, last = 0, t = 0;
+  let wind = 0, windTarget = 0;
+
+  // ---- build sprites once (cheap to draw every frame) ----
+  function sprite(draw) {
+    const c = document.createElement('canvas');
+    c.width = c.height = SPR;
+    const g = c.getContext('2d');
+    g.translate(SPR / 2, SPR / 2);
+    draw(g);
+    return c;
+  }
+  function emoji(ch) {
+    return sprite(g => {
+      g.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(ch, 0, 3);
+    });
+  }
+  const garlic = emoji('🧄');
+  const chilli = emoji('🌶️');
+  const herb = emoji('🌿');
+
+  const pepper = sprite(g => {
+    const r = g.createRadialGradient(-8, -8, 3, 0, 0, 24);
+    r.addColorStop(0, '#7a7a7a'); r.addColorStop(0.4, '#2e2e2e'); r.addColorStop(1, '#0d0d0d');
+    g.fillStyle = r; g.beginPath(); g.arc(0, 0, 22, 0, Math.PI * 2); g.fill();
+  });
+
+  const anise = sprite(g => {
+    g.fillStyle = '#7a3b17'; g.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8, r = i % 2 ? 11 : 30;
+      g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    g.closePath(); g.fill();
+    g.fillStyle = '#4a1f0a'; g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c9803f';
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      g.beginPath(); g.arc(Math.cos(a) * 19, Math.sin(a) * 19, 3.2, 0, Math.PI * 2); g.fill();
+    }
+  });
+
+  const cardamom = sprite(g => {
+    g.rotate(-0.5);
+    const gr = g.createLinearGradient(-26, 0, 26, 0);
+    gr.addColorStop(0, '#6a8a3a'); gr.addColorStop(0.5, '#a9c46c'); gr.addColorStop(1, '#6a8a3a');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, 26, 15, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(60,80,20,.45)'; g.lineWidth = 1.5;
+    [-9, -3, 3, 9].forEach(k => {
+      g.beginPath(); g.moveTo(-25, 0); g.quadraticCurveTo(0, k * 1.6, 25, 0); g.stroke();
+    });
+  });
+
+  const cinnamon = sprite(g => {
+    g.rotate(-0.7);
+    const gr = g.createLinearGradient(0, -8, 0, 8);
+    gr.addColorStop(0, '#c58a55'); gr.addColorStop(0.5, '#8f5a2c'); gr.addColorStop(1, '#6a3f1c');
+    g.fillStyle = gr; g.beginPath();
+    if (g.roundRect) g.roundRect(-30, -8, 60, 16, 8); else g.rect(-30, -8, 60, 16);
+    g.fill();
+    g.strokeStyle = 'rgba(40,20,5,.35)'; g.lineWidth = 1.2;
+    [-3, 2].forEach(y => { g.beginPath(); g.moveTo(-26, y); g.lineTo(26, y); g.stroke(); });
+  });
+
+  // more entries = more often seen
+  const types = [garlic, garlic, chilli, chilli, pepper, pepper, pepper, anise, anise, cardamom, cardamom, cinnamon, herb];
+
+  // ---- particles ----
+  function make(initial) {
+    const depth = Math.random();            // 0 = far, 1 = near
+    return {
+      depth,
+      size: 20 + depth * 34,
+      speed: 38 + depth * 105,              // px per second
+      amp: 10 + Math.random() * 28,
+      freq: 0.5 + Math.random() * 0.9,
+      phase: Math.random() * 6.28,
+      x0: Math.random() * W,
+      y: initial ? Math.random() * -H : -60 - Math.random() * H * 0.3,
+      rot: Math.random() * 6.28,
+      spin: (Math.random() - 0.5) * (1 + depth * 1.8),
+      alpha: 0.4 + depth * 0.5,
+      img: types[(Math.random() * types.length) | 0]
+    };
+  }
+
+  function resize() {
+    const r = hero.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const n = Math.max(10, Math.min(26, Math.round(W / 55)));
+    while (parts.length < n) parts.push(make(true));
+    parts.length = n;
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now; t += dt;
+    wind += (windTarget - wind) * Math.min(dt * 2, 1);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    for (const p of parts) {
+      p.y += p.speed * dt;
+      p.rot += p.spin * dt;
+      p.x0 += wind * p.depth * dt;
+      if (p.x0 < -40) p.x0 = W + 40; else if (p.x0 > W + 40) p.x0 = -40;
+
+      if (p.y > H + p.size) {
+        Object.assign(p, make(false), { x0: Math.random() * W });
+      }
+      const x = p.x0 + Math.sin(t * p.freq + p.phase) * p.amp;
+
+      ctx.globalAlpha = p.alpha;
+      ctx.save();
+      ctx.translate(x, p.y);
+      ctx.rotate(p.rot);
+      ctx.drawImage(p.img, -p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function stop() { running = false; }
+
+  // gentle drift toward the pointer
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    windTarget = ((e.clientX - r.left) / r.width - 0.5) * 70;
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { windTarget = 0; });
+
+  new IntersectionObserver(entries => {
+    entries[0].isIntersecting ? start() : stop();
+  }, { threshold: 0.05 }).observe(hero);
+
+  window.addEventListener('resize', resize);
+  resize();
+})();
 </script>
 </body>
 </html>
