@@ -71,6 +71,7 @@ body {
   color: var(--charcoal);
   background: var(--off-white);
   overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.7;
 }
 
@@ -201,13 +202,24 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 /* ─── SCROLL REVEAL ─────────────────────────────────────── */
 .reveal {
   opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(38px);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 .reveal.visible { opacity: 1; transform: translateY(0); }
-.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-44px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
 .reveal-left.visible { opacity: 1; transform: translateX(0); }
-.reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(44px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
 .reveal-right.visible { opacity: 1; transform: translateX(0); }
 
 /* ─── NAVBAR ─────────────────────────────────────────────── */
@@ -372,7 +384,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   z-index: 2;
   max-width: 780px;
   padding-top: 90px;
-  padding-bottom: 40px;
+  padding-bottom: 84px;
 }
 @media (max-width: 768px) { .hero-content { padding-top: 100px; padding-bottom: 50px; } }
 @media (max-width: 480px) { .hero-content { padding-top: 110px; padding-bottom: 50px; } }
@@ -411,12 +423,12 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(2.25rem, 4.9vw, 4.35rem);
   font-weight: 900;
   color: var(--white);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
   animation: fadeInUp 0.9s ease 0.2s both;
 }
 .hero-title .accent { color: var(--saffron); font-style: italic; }
@@ -463,27 +475,31 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 .hero-scroll {
   position: absolute;
-  bottom: 36px;
+  bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   z-index: 2;
   animation: bounce 2s ease-in-out infinite;
+  pointer-events: none;
 }
 .hero-scroll span {
   font-family: var(--font-ui);
   font-size: 0.65rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.45);
 }
 .scroll-line {
   width: 1px;
-  height: 50px;
+  height: 34px;
   background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+}
+@media (max-height: 700px) {
+  .hero-scroll { display: none; }
 }
 @keyframes bounce {
   0%, 100% { transform: translateX(-50%) translateY(0); }
@@ -1536,6 +1552,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 }
 #back-top.visible { opacity: 1; pointer-events: all; transform: translateY(0); }
 #back-top:hover { transform: translateY(-3px); }
+body.in-stone-grind #back-top { opacity: 0 !important; pointer-events: none !important; transform: translateY(20px); }
 
 /* ─── ANIMATIONS ─────────────────────────────────────────── */
 @keyframes fadeInDown {
@@ -1581,6 +1598,515 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .footer-bottom { flex-direction: column; text-align: center; }
 }
   #spice-fall { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+/* ─── SCROLL PROGRESS THREAD ────────────────────────────── */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 1200;
+  pointer-events: none;
+  background: rgba(255,255,255,0.04);
+}
+#scroll-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--red) 0%, var(--saffron) 50%, var(--gold) 100%);
+  box-shadow: 0 0 12px rgba(255,153,51,0.7);
+  will-change: transform;
+}
+
+/* ─── ENHANCED MICRO-ANIMATIONS ─────────────────────────── */
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.34) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+.btn-primary:hover::after { left: 160%; }
+
+.nav-logo-text { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.nav-logo:hover .nav-logo-text { transform: translateX(2px); }
+.nav-cta {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.hero-bg { will-change: transform; }
+.hero-content { will-change: transform, opacity; }
+.hero-glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.28;
+  animation: orbFloat 14s ease-in-out infinite alternate;
+}
+.hero-glow-orb.orb-1 {
+  width: 380px; height: 380px;
+  top: 10%; right: 6%;
+  background: radial-gradient(circle, rgba(255,153,51,0.65) 0%, transparent 70%);
+}
+.hero-glow-orb.orb-2 {
+  width: 300px; height: 300px;
+  bottom: 8%; left: 18%;
+  background: radial-gradient(circle, rgba(178,34,34,0.6) 0%, transparent 70%);
+  animation-delay: -7s;
+}
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-24px, 28px, 0) scale(1.12); }
+}
+
+.marquee-strip:hover .marquee-track { animation-play-state: paused; }
+.marquee-track { will-change: transform; transition: filter 0.3s ease; }
+.marquee-dot {
+  display: inline-block;
+  animation: dotPulse 2.6s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+/* Product card sheen & tilt */
+.product-card {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.35s ease;
+  will-change: transform;
+  overflow: hidden;
+}
+.product-card .card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 50%), rgba(255,220,140,0.22), transparent 65%);
+  transition: opacity 0.3s ease;
+}
+.product-card:hover .card-glare { opacity: 1; }
+.product-card:hover .product-badge {
+  animation: badgePop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12) translateY(-1px); }
+  100% { transform: scale(1); }
+}
+.weight-tag {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.weight-tag:active { transform: scale(0.92); }
+.weight-tag.active { transform: translateY(-1px); }
+.product-price-val {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+.product-price-val.pulse {
+  transform: scale(1.16);
+  color: var(--saffron);
+}
+.product-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
+}
+.product-btn:active { transform: scale(0.95); }
+
+/* ─── CINEMATIC SIL-BATTA SCROLL EXPERIENCE ─────────────── */
+#stone-grind {
+  position: relative;
+  width: 100%;
+  background: #0d0704;
+  color: var(--white);
+  overflow: hidden;
+  z-index: 2;
+}
+#stone-grind::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(212,175,55,0.38), rgba(255,153,51,0.55), rgba(212,175,55,0.38), transparent);
+}
+#stone-grind.sg-fallback-mode {
+  overflow: visible;
+  height: 400vh;
+}
+.sg-viewport {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 540px;
+  background: #0d0704;
+  overflow: hidden;
+}
+#stone-grind.sg-fallback-mode .sg-viewport {
+  position: sticky;
+  top: 0;
+}
+.sg-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 52%;
+  z-index: 1;
+  transition: opacity 0.6s ease;
+}
+.sg-poster.hidden { opacity: 0; pointer-events: none; }
+
+#sgCinemaCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+}
+#sgDustCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.sg-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 75% at 52% 48%, transparent 42%, rgba(8,4,2,0.58) 100%),
+    linear-gradient(180deg, rgba(10,5,3,0.48) 0%, transparent 18%, transparent 62%, rgba(10,5,3,0.78) 100%),
+    linear-gradient(90deg, rgba(10,5,3,0.62) 0%, rgba(10,5,3,0.22) 34%, transparent 64%);
+}
+.sg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(82px, 11vh, 108px) clamp(24px, 5vw, 68px) clamp(28px, 4.5vh, 48px);
+}
+.sg-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sg-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(232,204,106,0.88);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.65);
+}
+.sg-loader {
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.58);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.sg-loader.visible { opacity: 1; }
+
+.sg-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+.sg-story-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.sg-story-stack {
+  display: grid;
+  max-width: 520px;
+}
+.sg-act {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.sg-act.active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+.sg-act-index {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--saffron);
+  margin-bottom: 10px;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.8);
+}
+.sg-act-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 28px rgba(0,0,0,0.75);
+}
+.sg-act-title em {
+  color: var(--gold-light);
+  font-style: italic;
+  font-weight: 600;
+}
+.sg-act-copy {
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 1.35vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.62;
+  color: rgba(255,248,238,0.82);
+  text-shadow: 0 2px 16px rgba(0,0,0,0.85);
+}
+.sg-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.68);
+  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  white-space: nowrap;
+}
+.sg-cue.hidden { opacity: 0; transform: translateY(8px); }
+.sg-cue-line {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(212,175,55,0.85));
+}
+
+.sg-timeline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sg-line-track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.18);
+  overflow: visible;
+}
+.sg-line-fill {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  width: 100%;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--red-light) 0%, var(--saffron) 50%, var(--gold-light) 100%);
+  box-shadow: 0 0 12px rgba(255,153,51,0.7);
+  will-change: transform;
+}
+.sg-ticks {
+  display: flex;
+  gap: 18px;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.34);
+}
+.sg-ticks span { transition: color 0.35s ease; }
+.sg-ticks span.active { color: var(--gold-light); }
+
+/* About counter parallax smoothness */
+.about-img-main, .about-img-float, .about-img-badge {
+  will-change: transform;
+  transition: transform 0.2s linear;
+}
+.about-img-badge {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+/* Why Us spotlight hover glow */
+.why-card {
+  --wx: 50%;
+  --wy: 50%;
+}
+.why-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 240px at var(--wx) var(--wy), rgba(212,175,55,0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.why-card:hover::before { opacity: 1; }
+.why-card:hover .why-icon {
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow: 0 0 24px rgba(212,175,55,0.22);
+}
+
+/* Process scroll-drawn glowing line & halo */
+.process-steps::before {
+  background: rgba(255,255,255,0.12);
+}
+.process-line-fill {
+  position: absolute;
+  top: 40px;
+  left: 8%;
+  width: 84%;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--red), var(--saffron), var(--gold), var(--saffron), var(--gold));
+  box-shadow: 0 0 14px rgba(255,153,51,0.75);
+  z-index: 0;
+  pointer-events: none;
+}
+.process-icon {
+  position: relative;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+.process-icon::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(212,175,55,0.45);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  animation: slowSpin 14s linear infinite;
+  pointer-events: none;
+}
+.process-step.lit .process-icon {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px var(--gold), 0 0 26px rgba(255,153,51,0.5);
+}
+.process-step.lit .process-icon::after,
+.process-step:hover .process-icon::after {
+  opacity: 1;
+  transform: scale(1);
+}
+@keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Testimonials star shimmer */
+.testi-card {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.testi-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(212,175,55,0.38);
+  box-shadow: 0 18px 46px rgba(178,34,34,0.1);
+}
+.testi-card.visible .testi-stars span {
+  display: inline-block;
+  animation: starPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.testi-card.visible .testi-stars span:nth-child(2) { animation-delay: 0.06s; }
+.testi-card.visible .testi-stars span:nth-child(3) { animation-delay: 0.12s; }
+.testi-card.visible .testi-stars span:nth-child(4) { animation-delay: 0.18s; }
+.testi-card.visible .testi-stars span:nth-child(5) { animation-delay: 0.24s; }
+@keyframes starPop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Founder accent bar reveal */
+.founder-accent-bar {
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.founder-photo-col.visible .founder-accent-bar { transform: scaleX(1); }
+
+/* Contact hover polish */
+.contact-item .contact-ico {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.contact-item:hover .contact-ico {
+  transform: scale(1.1) rotate(-5deg);
+  box-shadow: 0 10px 22px rgba(178,34,34,0.18);
+}
+
+/* Responsive cinematic stone grinding section */
+@media (max-width: 1024px) {
+  .process-line-fill { display: none; }
+}
+@media (max-width: 768px) {
+  .sg-overlay {
+    padding: 78px 20px 26px;
+  }
+  .sg-scrim {
+    background:
+      linear-gradient(180deg, rgba(10,5,3,0.56) 0%, transparent 22%, transparent 48%, rgba(10,5,3,0.86) 100%);
+  }
+  .sg-story-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sg-act-title { font-size: clamp(1.55rem, 6.2vw, 2.2rem); }
+  .sg-act-copy { font-size: 0.9rem; line-height: 1.55; }
+  .sg-ticks { gap: 12px; font-size: 0.56rem; }
+  .sg-cue { font-size: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stone-grind, #stone-grind.sg-fallback-mode { height: auto; }
+  .sg-viewport, #stone-grind.sg-fallback-mode .sg-viewport { position: relative; height: 75vh; min-height: 460px; }
+  .sg-cue, .sg-timeline { display: none; }
+  .sg-act { display: none; }
+  .sg-act:last-child { display: block; opacity: 1; transform: none; }
+  .reveal, .reveal-left, .reveal-right { opacity: 1; transform: none; transition: none; }
+  .process-line-fill { transform: scaleX(1); }
+  .hero-glow-orb, .marquee-dot, .about-img-badge, .process-icon::after { animation: none; }
+}
 </style>
   <script type="application/ld+json">
 {
@@ -1606,6 +2132,9 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 </script>
 </head>
 <body>
+
+<!-- SCROLL PROGRESS THREAD -->
+<div id="scroll-progress" aria-hidden="true"><div id="scroll-progress-bar"></div></div>
 
 <!-- NAVBAR -->
 <nav id="navbar">
@@ -1646,6 +2175,8 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   <div class="hero-bg"></div>
   <div class="hero-overlay"></div>
   <div class="hero-grain"></div>
+  <div class="hero-glow-orb orb-1" aria-hidden="true"></div>
+  <div class="hero-glow-orb orb-2" aria-hidden="true"></div>
   <canvas id="spice-fall" aria-hidden="true"></canvas>
   <div class="container">
     <div class="hero-content">
@@ -1916,6 +2447,81 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   </div>
 </section>
 
+<!-- CINEMATIC SPICE GRINDING MACHINE & EXPLOSION EXPERIENCE -->
+<section id="stone-grind" aria-label="Whole spices flying into cold-grinding machine and exploding into pure masala powder">
+  <div class="sg-viewport" id="sgViewport" style="background:#040202;">
+    <img
+      src="assets/spices/explosion.jpg"
+      alt="Explosion of freshly ground turmeric, chilli and Indian spices"
+      class="sg-poster"
+      id="sgPoster"
+      style="opacity:0.22;mix-blend-mode:screen;"
+      decoding="async"
+    >
+    <canvas id="sgCinemaCanvas" aria-hidden="true"></canvas>
+    <canvas id="sgDustCanvas" aria-hidden="true"></canvas>
+    <div class="sg-scrim" aria-hidden="true" style="background:
+      radial-gradient(ellipse 80% 72% at 50% 50%, transparent 45%, rgba(2,1,1,0.72) 100%),
+      linear-gradient(180deg, rgba(4,2,2,0.58) 0%, transparent 18%, transparent 66%, rgba(4,2,2,0.88) 100%),
+      linear-gradient(90deg, rgba(4,2,2,0.72) 0%, rgba(4,2,2,0.22) 34%, transparent 62%);"></div>
+
+    <div class="sg-overlay">
+      <div class="sg-top-meta">
+        <span class="sg-kicker">Precision Cold Milling &bull; Zero Additives</span>
+        <span class="sg-loader" id="sgLoader">Loading spices…</span>
+      </div>
+
+      <div class="sg-bottom">
+        <div class="sg-story-row">
+          <div class="sg-story-stack" id="sgStoryStack">
+            <div class="sg-act active" data-act="0">
+              <div class="sg-act-index">01 &mdash; Whole Ingredients</div>
+              <h2 class="sg-act-title">Raw Spices in <em>Motion</em></h2>
+              <p class="sg-act-copy">Sun-dried Kashmiri chillies, Lakadong turmeric roots, star anise, garlic, green cardamom and cinnamon — whole and untouched straight from Indian farms.</p>
+            </div>
+            <div class="sg-act" data-act="1">
+              <div class="sg-act-index">02 &mdash; Into the Hopper</div>
+              <h2 class="sg-act-title">Drawn Into the <em>Mill</em></h2>
+              <p class="sg-act-copy">Whole spices funnel directly into our food-grade stainless-steel and brass cold-grinding hopper — clean, enclosed and zero human contact.</p>
+            </div>
+            <div class="sg-act" data-act="2">
+              <div class="sg-act-index">03 &mdash; Cold-Grind Impact</div>
+              <h2 class="sg-act-title">Pure Explosive <em>Flavour</em></h2>
+              <p class="sg-act-copy">Slow-torque grinding burrs shatter whole spices below 45°C, bursting volatile essential oils, deep natural colour and aroma outward without scorching.</p>
+            </div>
+            <div class="sg-act" data-act="3">
+              <div class="sg-act-index">04 &mdash; Fine Release</div>
+              <h2 class="sg-act-title">Silky, Unadulterated <em>Powder</em></h2>
+              <p class="sg-act-copy">Ultra-fine golden turmeric, fiery crimson chilli and aromatic spice powder cascade smoothly from the mill chute — zero fillers, zero dyes.</p>
+            </div>
+            <div class="sg-act" data-act="4">
+              <div class="sg-act-index">05 &mdash; Sealed Fresh</div>
+              <h2 class="sg-act-title">Born in <em>Bangalore</em></h2>
+              <p class="sg-act-copy">Every vibrant batch is vacuum-sealed right after grinding so your kitchen smells like freshly shattered spices every time you open a pack.</p>
+            </div>
+          </div>
+
+          <div class="sg-cue" id="sgCue">
+            <span class="sg-cue-line"></span>
+            <span>Scroll to grind</span>
+          </div>
+        </div>
+
+        <div class="sg-timeline">
+          <div class="sg-line-track"><div class="sg-line-fill" id="sgLineFill"></div></div>
+          <div class="sg-ticks" id="sgTicks">
+            <span class="active">01</span>
+            <span>02</span>
+            <span>03</span>
+            <span>04</span>
+            <span>05</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ABOUT -->
 <section id="about">
   <div class="container">
@@ -2023,6 +2629,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
       <p class="section-sub">A traceable journey from the farm to your kitchen, with a check at every step.</p>
     </div>
     <div class="process-steps">
+      <div class="process-line-fill" id="processLineFill" aria-hidden="true"></div>
       <div class="process-step reveal">
         <div class="process-icon">🌿</div>
         <div class="process-num">Step 01</div>
@@ -2138,7 +2745,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
         <div class="founder-photo-frame">
           <img
             src="Founder.jpg"
-            alt="Name of Founder, Founder of ProSpices"
+            alt="Sadek Laskar, Founder of ProSpices"
             referrerpolicy="no-referrer"
             onerror="this.style.display='none';"
           >
@@ -2379,6 +2986,8 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 <!-- BACK TO TOP -->
 <button id="back-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
 <script>
 // ─── NAVBAR ─────────────────────────────────────────────
 const navbar = document.getElementById('navbar');
@@ -2404,19 +3013,22 @@ document.querySelectorAll('.mobile-link').forEach(link => {
   });
 });
 
-// ─── SCROLL REVEAL ───────────────────────────────────────
+// ─── SCROLL REVEAL (section-local stagger) ───────────────
 const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
+  entries.forEach((entry) => {
     if (entry.isIntersecting) {
-      const delay = entry.target.dataset.delay || 0;
-      setTimeout(() => entry.target.classList.add('visible'), delay * 100);
+      const delay = parseFloat(entry.target.dataset.delay || '0');
+      setTimeout(() => entry.target.classList.add('visible'), delay * 85);
+      revealObserver.unobserve(entry.target);
     }
   });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+}, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
 
-document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach((el, i) => {
-  el.dataset.delay = i % 4;
-  revealObserver.observe(el);
+document.querySelectorAll('section').forEach(section => {
+  section.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach((el, idx) => {
+    el.dataset.delay = idx % 6;
+    revealObserver.observe(el);
+  });
 });
 
 // ─── ANIMATED COUNTERS ───────────────────────────────────
@@ -2461,6 +3073,13 @@ document.querySelectorAll('.weight-tag').forEach(tag => {
     const siblings = tag.closest('.product-weights').querySelectorAll('.weight-tag');
     siblings.forEach(s => s.classList.remove('active'));
     tag.classList.add('active');
+    const priceVal = tag.closest('.product-card')?.querySelector('.product-price-val');
+    if (priceVal) {
+      priceVal.classList.remove('pulse');
+      void priceVal.offsetWidth;
+      priceVal.classList.add('pulse');
+      setTimeout(() => priceVal.classList.remove('pulse'), 320);
+    }
   });
 });
 
@@ -2726,6 +3345,861 @@ document.querySelectorAll('.product-btn').forEach(btn => {
 
   window.addEventListener('resize', resize);
   resize();
+})();
+
+// ─── GLOBAL SCROLL CHOREOGRAPHY (PROGRESS, PARALLAX, PROCESS LINE) ───
+(function () {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const hero = document.getElementById('hero');
+  const heroBg = hero ? hero.querySelector('.hero-bg') : null;
+  const heroContent = hero ? hero.querySelector('.hero-content') : null;
+  const heroScroll = hero ? hero.querySelector('.hero-scroll') : null;
+  const marqueeTrack = document.getElementById('marqueeTrack');
+  const about = document.getElementById('about');
+  const aboutMain = about ? about.querySelector('.about-img-main') : null;
+  const aboutFloat = about ? about.querySelector('.about-img-float') : null;
+  const process = document.getElementById('process');
+  const processLine = document.getElementById('processLineFill');
+  const processSteps = process ? Array.from(process.querySelectorAll('.process-step')) : [];
+
+  let lastY = window.scrollY;
+  let scrollVel = 0;
+  let ticking = false;
+
+  function updateScrollEffects() {
+    ticking = false;
+    const y = window.scrollY;
+    const vh = window.innerHeight || 1;
+    const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+    const totalP = Math.min(1, Math.max(0, y / docMax));
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${totalP.toFixed(4)})`;
+    }
+
+    if (reduced) return;
+
+    // Velocity-based subtle marquee skew
+    scrollVel = scrollVel * 0.78 + (y - lastY) * 0.22;
+    lastY = y;
+    if (marqueeTrack) {
+      const clamped = Math.max(-5, Math.min(5, scrollVel * 0.08));
+      marqueeTrack.style.filter = Math.abs(clamped) > 1.2 ? 'brightness(1.06)' : '';
+    }
+
+    // Hero parallax depth
+    if (hero && heroBg && y < hero.offsetHeight * 1.3) {
+      const p = Math.max(0, Math.min(1.2, y / Math.max(1, hero.offsetHeight)));
+      heroBg.style.transform = `scale(${(1.05 + p * 0.07).toFixed(3)}) translate3d(0, ${(y * 0.28).toFixed(1)}px, 0)`;
+      if (heroContent) {
+        heroContent.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0)`;
+        heroContent.style.opacity = String(Math.max(0, 1 - p * 1.22).toFixed(3));
+      }
+      if (heroScroll) {
+        heroScroll.style.opacity = String(Math.max(0, 1 - p * 3.5).toFixed(3));
+      }
+    }
+
+    // About images counter-parallax
+    if (about && (aboutMain || aboutFloat)) {
+      const r = about.getBoundingClientRect();
+      if (r.bottom > -100 && r.top < vh + 100) {
+        const norm = (vh * 0.5 - (r.top + r.height * 0.5)) / (vh + r.height);
+        if (aboutMain) aboutMain.style.transform = `translate3d(0, ${(norm * -26).toFixed(1)}px, 0)`;
+        if (aboutFloat) aboutFloat.style.transform = `translate3d(0, ${(norm * 34).toFixed(1)}px, 0)`;
+      }
+    }
+
+    // Process glowing line draw & sequential icon illumination
+    if (process && processLine) {
+      const r = process.getBoundingClientRect();
+      const start = vh * 0.85;
+      const end = vh * 0.3;
+      const lineP = Math.max(0, Math.min(1, (start - r.top) / Math.max(1, start - end + r.height * 0.25)));
+      processLine.style.transform = `scaleX(${lineP.toFixed(4)})`;
+      processSteps.forEach((step, idx) => {
+        const threshold = idx / Math.max(1, processSteps.length - 1);
+        step.classList.toggle('lit', lineP >= threshold * 0.92 && lineP > 0.04);
+      });
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollEffects);
+    }
+  }, { passive: true });
+  updateScrollEffects();
+
+  // Interactive product card tilt + specular glare
+  if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.product-card').forEach(card => {
+      const glare = document.createElement('div');
+      glare.className = 'card-glare';
+      card.appendChild(glare);
+
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - py) * 5.5;
+        const ry = (px - 0.5) * 5.5;
+        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        card.style.transform = `perspective(760px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // Why Us cursor-tracking golden spotlight
+    document.querySelectorAll('.why-card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--wx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--wy', `${(e.clientY - r.top).toFixed(1)}px`);
+      });
+    });
+
+    // Subtle magnetic pull on primary buttons
+    document.querySelectorAll('.btn-primary, .nav-cta').forEach(btn => {
+      btn.addEventListener('pointermove', e => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+})();
+
+// ─── CINEMATIC FLYING SPICES → GRINDING MACHINE → EXPLOSION ───
+(function () {
+  const section = document.getElementById('stone-grind');
+  const viewport = document.getElementById('sgViewport');
+  const poster = document.getElementById('sgPoster');
+  const canvas = document.getElementById('sgCinemaCanvas');
+  const dustCanvas = document.getElementById('sgDustCanvas');
+  const loader = document.getElementById('sgLoader');
+  const lineFill = document.getElementById('sgLineFill');
+  const cue = document.getElementById('sgCue');
+  const acts = Array.from(document.querySelectorAll('#sgStoryStack .sg-act'));
+  const ticks = Array.from(document.querySelectorAll('#sgTicks span'));
+
+  if (!section || !viewport || !canvas || !dustCanvas) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const fxCtx = dustCanvas.getContext('2d');
+
+  const ASSET_URLS = {
+    explosion: 'assets/spices/explosion.jpg',
+    chilli:    'assets/spices/chilli.png',
+    turmeric:  'assets/spices/turmeric.png',
+    anise:     'assets/spices/anise.png',
+    garlic:    'assets/spices/garlic.png',
+    cardamom:  'assets/spices/cardamom.png',
+    cinnamon:  'assets/spices/cinnamon.png'
+  };
+  const SPICE_KEYS = ['chilli', 'turmeric', 'anise', 'garlic', 'cardamom', 'cinnamon'];
+  const imgs = {};
+  let loadedCount = 0;
+  const totalAssets = Object.keys(ASSET_URLS).length;
+
+  let cW = 1, cH = 1, dpr = 1;
+  let targetP = 0, renderP = 0;
+  let activeAct = -1;
+  let running = false;
+  let rafId = 0;
+  let lastTs = 0;
+  let usingGSAP = false;
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const smooth = t => t * t * (3 - 2 * t);
+  const easeInCubic = t => t * t * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeOutExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+  let seed = 44711;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  // Hand-curated balanced spice ring slots (never colliding with navbar or bottom-left copy!)
+  const HERO_SLOTS = [
+    { x: 0.24, y: 0.25, key: 'chilli',   s: 0.115 },
+    { x: 0.78, y: 0.23, key: 'anise',    s: 0.112 },
+    { x: 0.85, y: 0.44, key: 'turmeric', s: 0.125 },
+    { x: 0.18, y: 0.47, key: 'garlic',   s: 0.105 },
+    { x: 0.76, y: 0.68, key: 'cinnamon', s: 0.115 },
+    { x: 0.34, y: 0.20, key: 'cardamom', s: 0.088 },
+    { x: 0.67, y: 0.29, key: 'chilli',   s: 0.095 },
+    { x: 0.86, y: 0.62, key: 'cardamom', s: 0.082 }
+  ];
+
+  // 22 real photorealistic whole spices floating cleanly around the chamber -> sucked inside hopper!
+  const wholeSpices = Array.from({ length: 22 }, (_, i) => {
+    const isHero = i < HERO_SLOTS.length;
+    const slot = isHero ? HERO_SLOTS[i] : null;
+    let homeX, homeY, key, size;
+    if (isHero) {
+      homeX = slot.x;
+      homeY = slot.y;
+      key = slot.key;
+      size = slot.s;
+    } else {
+      key = SPICE_KEYS[i % SPICE_KEYS.length];
+      // Reject coordinates inside navbar band or bottom-left copy zone
+      for (let tries = 0; tries < 25; tries++) {
+        const a = rand() * Math.PI * 2;
+        const rx = 0.18 + rand() * 0.27;
+        const ry = 0.14 + rand() * 0.25;
+        homeX = 0.53 + Math.cos(a) * rx;
+        homeY = 0.46 + Math.sin(a) * ry;
+        const inNav = homeY < 0.18;
+        const inText = homeX < 0.39 && homeY > 0.56;
+        const inCenter = Math.hypot(homeX - 0.53, homeY - 0.49) < 0.14;
+        if (!inNav && !inText && !inCenter) break;
+      }
+      size = 0.058 + rand() * 0.055;
+    }
+    const side = homeX < 0.53 ? -1 : 1;
+    const depth = isHero ? 0.95 : 0.45 + rand() * 0.6;
+    return {
+      key,
+      isHero,
+      depth,
+      homeX,
+      homeY,
+      size,
+      baseRot: (rand() - 0.5) * Math.PI * 2,
+      spin: (rand() - 0.5) * 1.15,
+      floatPhase: rand() * Math.PI * 2,
+      floatAmp: 6 + rand() * 11,
+      dropStart: 0.15 + (i / 22) * 0.20,
+      dropDur: 0.15 + rand() * 0.05,
+      spiralSign: side * (0.45 + rand() * 0.4)
+    };
+  }).sort((a, b) => a.depth - b.depth);
+
+  // Soft organic micro-powder specks & spice crumbs (NO rectangular confetti!)
+  const POWDER_COLORS = [
+    '#f6c22e', '#f29f1a', '#e36418', '#cf2c14', '#a8180a',
+    '#ffdc6e', '#f5841f', '#bf4516', '#f2c77c', '#8e4d18'
+  ];
+  const blastParticles = Array.from({ length: 900 }, () => {
+    const angle = rand() * Math.PI * 2;
+    const speed = 0.10 + Math.pow(rand(), 0.72) * 0.86;
+    const isDust = rand() < 0.55;
+    return {
+      angle,
+      speed,
+      drag: 0.76 + rand() * 0.42,
+      size: isDust ? 1.8 + rand() * 4.2 : 0.8 + rand() * 2.1,
+      color: POWDER_COLORS[(rand() * POWDER_COLORS.length) | 0],
+      delay: rand() * 0.15,
+      isDust,
+      alpha: isDust ? 0.16 + rand() * 0.24 : 0.52 + rand() * 0.42,
+      gravity: 0.02 + rand() * 0.07
+    };
+  });
+
+  // Feathered pouring stream grains falling from bottom spout into billowing cloud
+  const pourParticles = Array.from({ length: 360 }, () => ({
+    lane: (rand() - 0.5) * 2,
+    phase: rand(),
+    speed: 0.48 + rand() * 0.58,
+    spread: 0.25 + rand() * 0.95,
+    size: 0.9 + rand() * 2.8,
+    isSoft: rand() < 0.35,
+    color: POWDER_COLORS[(rand() * 7) | 0],
+    alpha: 0.32 + rand() * 0.52
+  }));
+
+  const ambientMotes = Array.from({ length: 36 }, () => ({
+    x: rand(), y: rand(),
+    r: 0.7 + rand() * 2.2,
+    vx: (rand() - 0.5) * 0.012,
+    vy: -0.01 - rand() * 0.018,
+    phase: rand() * Math.PI * 2,
+    alpha: 0.14 + rand() * 0.28,
+    color: rand() > 0.3 ? '#f7c96d' : '#e06424'
+  }));
+
+  function resize() {
+    const r = viewport.getBoundingClientRect();
+    cW = Math.max(1, r.width);
+    cH = Math.max(1, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [canvas, dustCanvas].forEach(c => {
+      c.width = Math.round(cW * dpr);
+      c.height = Math.round(cH * dpr);
+    });
+  }
+
+  function loadAllAssets() {
+    return Promise.all(Object.entries(ASSET_URLS).map(([key, url]) => new Promise(resolve => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => {
+        const done = () => {
+          imgs[key] = im;
+          loadedCount++;
+          if (loader) {
+            loader.classList.toggle('visible', loadedCount < totalAssets);
+            if (loadedCount < totalAssets) loader.textContent = `Loading spices ${loadedCount}/${totalAssets}`;
+          }
+          if (key === 'explosion' && poster) poster.style.opacity = '0';
+          resolve(im);
+        };
+        if (im.decode) im.decode().then(done).catch(done);
+        else done();
+      };
+      im.onerror = () => resolve(null);
+      im.src = url;
+    })));
+  }
+
+  // Ultra-sleek dark-anodized precision cold-mill silhouette with motion-blurred spinning burrs
+  // Designed to sit harmoniously inside pitch-black studio cinematography (no flat cartoon gears!)
+  function drawMillBack(mx, my, unit, p, timeSec, heatGlow) {
+    const hopTopY = -unit * 0.86;
+    const hopBotY = -unit * 0.36;
+    const hopTopW = unit * 0.56;
+    const hopBotW = unit * 0.21;
+    const drumR = unit * 0.50;
+
+    ctx.save();
+    ctx.translate(mx, my);
+
+    // Subtle atmospheric backlit rim halo behind machine
+    const backHalo = ctx.createRadialGradient(0, 0, drumR * 0.2, 0, 0, unit * 1.18);
+    backHalo.addColorStop(0, `rgba(255, 162, 52, ${(0.12 + heatGlow * 0.28).toFixed(3)})`);
+    backHalo.addColorStop(0.55, `rgba(148, 32, 12, ${(0.06 + heatGlow * 0.16).toFixed(3)})`);
+    backHalo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = backHalo;
+    ctx.beginPath();
+    ctx.arc(0, 0, unit * 1.18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hopper dark interior throat (spices drop INTO here before front lip renders!)
+    const throat = ctx.createLinearGradient(0, hopTopY - unit * 0.08, 0, hopBotY);
+    throat.addColorStop(0, '#050404');
+    throat.addColorStop(0.7, '#130e0c');
+    throat.addColorStop(1, heatGlow > 0.05 ? `rgba(235, 118, 28, ${(0.35 + heatGlow * 0.55).toFixed(2)})` : '#070505');
+    ctx.fillStyle = throat;
+    ctx.beginPath();
+    ctx.ellipse(0, hopTopY, hopTopW, unit * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back half of antique brass hopper rim
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.42)';
+    ctx.lineWidth = Math.max(1.4, unit * 0.015);
+    ctx.beginPath();
+    ctx.ellipse(0, hopTopY, hopTopW, unit * 0.11, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    // Brushed gunmetal steel outer drum housing (deep photographic chiaroscuro)
+    const drumMetal = ctx.createRadialGradient(-drumR * 0.36, -drumR * 0.38, drumR * 0.08, 0, 0, drumR * 1.05);
+    drumMetal.addColorStop(0, '#443f3c');
+    drumMetal.addColorStop(0.35, '#1e1b1a');
+    drumMetal.addColorStop(0.78, '#0c0b0a');
+    drumMetal.addColorStop(1, '#040303');
+    ctx.fillStyle = drumMetal;
+    ctx.beginPath();
+    ctx.arc(0, 0, drumR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bottom discharge chute (sleek dark steel taper)
+    const chuteTopY = unit * 0.38;
+    const chuteBotY = unit * 0.80;
+    const chuteTopW = unit * 0.22;
+    const chuteBotW = unit * 0.13;
+    const chuteGrad = ctx.createLinearGradient(-chuteTopW, 0, chuteTopW, 0);
+    chuteGrad.addColorStop(0, '#090808');
+    chuteGrad.addColorStop(0.3, '#4c4743');
+    chuteGrad.addColorStop(0.45, '#7a746c');
+    chuteGrad.addColorStop(0.72, '#1f1c1a');
+    chuteGrad.addColorStop(1, '#050404');
+    ctx.fillStyle = chuteGrad;
+    ctx.beginPath();
+    ctx.moveTo(-chuteTopW, chuteTopY);
+    ctx.lineTo(chuteTopW, chuteTopY);
+    ctx.lineTo(chuteBotW, chuteBotY);
+    ctx.lineTo(-chuteBotW, chuteBotY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle brass spout lip glow
+    ctx.strokeStyle = 'rgba(220, 178, 72, 0.52)';
+    ctx.lineWidth = Math.max(1.5, unit * 0.014);
+    ctx.beginPath();
+    ctx.moveTo(-chuteBotW * 1.05, chuteBotY);
+    ctx.lineTo(chuteBotW * 1.05, chuteBotY);
+    ctx.stroke();
+
+    // Soft glowing chamber recess & motion-blurred turbine ring
+    const innerR = drumR * 0.72;
+    const spinSpeed = smooth(clamp01((p - 0.14) / 0.25));
+    const burrAngle = p * Math.PI * 16 + timeSec * (0.28 + spinSpeed * 2.8);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+    ctx.clip();
+
+    const chamberBg = ctx.createRadialGradient(0, 0, innerR * 0.06, 0, 0, innerR);
+    chamberBg.addColorStop(0, heatGlow > 0.05 ? `rgba(255, 168, 52, ${(0.45 + heatGlow * 0.5).toFixed(2)})` : '#1a1410');
+    chamberBg.addColorStop(0.55, heatGlow > 0.05 ? `rgba(170, 44, 10, ${(0.32 + heatGlow * 0.42).toFixed(2)})` : '#0a0807');
+    chamberBg.addColorStop(1, '#030202');
+    ctx.fillStyle = chamberBg;
+    ctx.fillRect(-innerR, -innerR, innerR * 2, innerR * 2);
+
+    // High-speed motion-blur brushed steel turbine arc sweeps (photorealistic feel!)
+    const sweeps = 12;
+    ctx.save();
+    ctx.rotate(burrAngle);
+    for (let i = 0; i < sweeps; i++) {
+      const a0 = (i / sweeps) * Math.PI * 2;
+      const sweepGrad = ctx.createRadialGradient(0, 0, innerR * 0.18, 0, 0, innerR * 0.94);
+      sweepGrad.addColorStop(0, 'rgba(20,16,14,0)');
+      sweepGrad.addColorStop(0.55, `rgba(195, 185, 170, ${(0.08 + spinSpeed * 0.14).toFixed(2)})`);
+      sweepGrad.addColorStop(0.92, `rgba(255, 198, 92, ${(0.06 + heatGlow * 0.24).toFixed(2)})`);
+      sweepGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sweepGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, innerR * 0.94, a0, a0 + (Math.PI * 2) / sweeps * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Subtle concentric stone-burr milling rings
+    ctx.strokeStyle = `rgba(218, 178, 98, ${(0.08 + heatGlow * 0.18).toFixed(2)})`;
+    ctx.lineWidth = 1;
+    for (let r = 0.36; r <= 0.88; r += 0.17) {
+      ctx.beginPath();
+      ctx.arc(0, 0, innerR * r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Center dark brushed-brass axle cap
+    const hubGrad = ctx.createRadialGradient(-unit * 0.03, -unit * 0.03, 1, 0, 0, unit * 0.12);
+    hubGrad.addColorStop(0, '#f3d886');
+    hubGrad.addColorStop(0.42, '#a37b26');
+    hubGrad.addColorStop(1, '#261a05');
+    ctx.fillStyle = hubGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, unit * 0.115, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f0c09';
+    ctx.beginPath();
+    ctx.arc(0, 0, unit * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Curved glass window rim specular reflection
+    const glass = ctx.createLinearGradient(-innerR, -innerR, innerR * 0.65, innerR * 0.65);
+    glass.addColorStop(0, 'rgba(255,248,232,0.16)');
+    glass.addColorStop(0.24, 'rgba(255,248,232,0.03)');
+    glass.addColorStop(0.6, 'rgba(0,0,0,0)');
+    glass.addColorStop(1, 'rgba(255,190,90,0.09)');
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Razor-thin outer brushed gold rim highlight around the drum
+    const rimGrad = ctx.createLinearGradient(-drumR, -drumR, drumR, drumR);
+    rimGrad.addColorStop(0, 'rgba(255, 224, 150, 0.72)');
+    rimGrad.addColorStop(0.42, 'rgba(130, 96, 32, 0.45)');
+    rimGrad.addColorStop(0.75, 'rgba(22, 18, 15, 0.6)');
+    rimGrad.addColorStop(1, 'rgba(232, 180, 76, 0.58)');
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = Math.max(2, unit * 0.02);
+    ctx.beginPath();
+    ctx.arc(0, 0, drumR * 0.94, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+    return { hopperY: my + hopTopY, chuteY: my + chuteBotY };
+  }
+
+  // Front lip of the hopper (drawn AFTER spices enter so spices genuinely drop INSIDE!)
+  function drawHopperFront(mx, my, unit) {
+    const hopTopY = -unit * 0.86;
+    const hopBotY = -unit * 0.36;
+    const hopTopW = unit * 0.56;
+    const hopBotW = unit * 0.21;
+
+    ctx.save();
+    ctx.translate(mx, my);
+
+    const hopMetal = ctx.createLinearGradient(-hopTopW, 0, hopTopW, 0);
+    hopMetal.addColorStop(0, '#100e0d');
+    hopMetal.addColorStop(0.24, '#5e5954');
+    hopMetal.addColorStop(0.38, '#938c84');
+    hopMetal.addColorStop(0.55, '#2b2725');
+    hopMetal.addColorStop(0.8, '#46413c');
+    hopMetal.addColorStop(1, '#0b0908');
+    ctx.fillStyle = hopMetal;
+    ctx.beginPath();
+    ctx.ellipse(0, hopTopY, hopTopW, unit * 0.11, 0, 0, Math.PI);
+    ctx.lineTo(-hopBotW, hopBotY);
+    ctx.lineTo(hopBotW, hopBotY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle crisp left rim light
+    ctx.strokeStyle = 'rgba(255, 224, 165, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-hopTopW, hopTopY);
+    ctx.lineTo(-hopBotW, hopBotY);
+    ctx.stroke();
+
+    // Front brass top collar
+    const brassFront = ctx.createLinearGradient(-hopTopW, 0, hopTopW, 0);
+    brassFront.addColorStop(0, '#3a2708');
+    brassFront.addColorStop(0.26, '#e8c468');
+    brassFront.addColorStop(0.52, '#8b641c');
+    brassFront.addColorStop(0.8, '#f0d27a');
+    brassFront.addColorStop(1, '#322006');
+    ctx.strokeStyle = brassFront;
+    ctx.lineWidth = Math.max(2.4, unit * 0.025);
+    ctx.beginPath();
+    ctx.ellipse(0, hopTopY, hopTopW, unit * 0.11, 0, 0, Math.PI);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawScene(p, timeSec) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#040202';
+    ctx.fillRect(0, 0, cW, cH);
+
+    // Balanced vertical center ensuring generous clearance below the fixed navbar!
+    const isDesktop = cW > 900;
+    const cx = cW * (isDesktop ? 0.56 : 0.5);
+    const cy = cH * (isDesktop ? 0.54 : 0.45);
+    const unit = Math.min(cW, cH) * (isDesktop ? 0.275 : 0.30);
+
+    const blastP = clamp01((p - 0.36) / 0.38);
+    const heatGlow = smooth(clamp01((p - 0.32) / 0.18)) * (1 - 0.45 * clamp01((p - 0.78) / 0.22));
+    const impactShake = smooth(clamp01((p - 0.36) / 0.09)) * (1 - smooth(clamp01((p - 0.60) / 0.14)));
+    const shakeX = impactShake * Math.sin(timeSec * 40) * 2.6;
+    const shakeY = impactShake * Math.cos(timeSec * 52) * 2.6;
+    const mx = cx + shakeX;
+    const my = cy + shakeY;
+
+    // ─── Deep Stage Warm Radial Light ───
+    const bgGlow = ctx.createRadialGradient(cx, cy, unit * 0.1, cx, cy, Math.max(cW, cH) * 0.58);
+    const glowInt = 0.14 + blastP * 0.22 * (1 - 0.35 * clamp01((p - 0.78) / 0.22));
+    bgGlow.addColorStop(0, `rgba(218, 96, 20, ${glowInt.toFixed(3)})`);
+    bgGlow.addColorStop(0.45, `rgba(108, 22, 8, ${(glowInt * 0.52).toFixed(3)})`);
+    bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, cW, cH);
+
+    // ─── Machine visibility: softly backlit right from Act 01! ───
+    const millAlpha = 0.62 + 0.38 * smooth(clamp01((p - 0.06) / 0.18));
+
+    // ─── Draw Back Layer of Grinding Mill ───
+    ctx.save();
+    ctx.globalAlpha = millAlpha;
+    const anchors = drawMillBack(mx, my, unit, p, timeSec, heatGlow);
+    ctx.restore();
+
+    // ─── Real Photorealist Spice Explosion (bursts brightly in Act 03, settles subtly for Act 04/05!) ───
+    const expImg = imgs.explosion;
+    if (expImg && p > 0.34) {
+      const expIn = easeOutExpo(clamp01((p - 0.34) / 0.30));
+      const settle = 1 - 0.52 * smooth(clamp01((p - 0.66) / 0.28));
+      const expFade = smooth(clamp01((p - 0.34) / 0.10)) * settle;
+      const baseSize = Math.max(cW, cH) * (0.28 + expIn * 0.86);
+      const aspect = expImg.naturalWidth / Math.max(1, expImg.naturalHeight);
+      const dw = baseSize;
+      const dh = baseSize / aspect;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.16 + blastP * 0.26);
+      ctx.globalAlpha = expFade * 0.44;
+      ctx.drawImage(expImg, -dw * 0.54, -dh * 0.54, dw * 1.08, dh * 1.08);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx + shakeX * 0.4, cy + shakeY * 0.4);
+      ctx.rotate(blastP * 0.14);
+      ctx.globalAlpha = Math.min(1, expFade * 0.94);
+      ctx.drawImage(expImg, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // ─── Suction Light Threads Above Hopper (Act 02) ───
+    const suckGlow = smooth(clamp01((p - 0.14) / 0.10)) * (1 - smooth(clamp01((p - 0.40) / 0.10)));
+    if (suckGlow > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 5; i++) {
+        const sX = mx + (i - 2) * unit * 0.16;
+        const sGrad = ctx.createLinearGradient(sX, anchors.hopperY - unit * 0.45, mx, anchors.hopperY + unit * 0.04);
+        sGrad.addColorStop(0, 'rgba(255, 198, 90, 0)');
+        sGrad.addColorStop(0.65, `rgba(255, 168, 56, ${(0.20 * suckGlow).toFixed(3)})`);
+        sGrad.addColorStop(1, 'rgba(255, 224, 140, 0)');
+        ctx.strokeStyle = sGrad;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sX + Math.sin(timeSec * 2.8 + i) * 5, anchors.hopperY - unit * 0.45);
+        ctx.quadraticCurveTo(sX * 0.45 + mx * 0.55, anchors.hopperY - unit * 0.18, mx + (i - 2) * unit * 0.03, anchors.hopperY + unit * 0.04);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ─── Real Photorealistic Whole Spices Falling INTO Hopper! ───
+    const hopperX = mx;
+    const hopperY = anchors.hopperY + unit * 0.04;
+    for (let i = 0; i < wholeSpices.length; i++) {
+      const s = wholeSpices[i];
+      const im = imgs[s.key];
+      if (!im) continue;
+
+      const tDrop = clamp01((p - s.dropStart) / s.dropDur);
+      const finaleReturn = s.isHero ? smooth(clamp01((p - 0.80) / 0.18)) : 0;
+      if (tDrop >= 0.99 && finaleReturn <= 0.01) continue;
+
+      const floatX = Math.sin(timeSec * 0.78 + s.floatPhase) * s.floatAmp * s.depth;
+      const floatY = Math.cos(timeSec * 0.92 + s.floatPhase) * s.floatAmp * 0.7 * s.depth;
+      const startX = cW * s.homeX + floatX;
+      const startY = cH * s.homeY + floatY;
+
+      let px = startX, py = startY, sc = 1, alpha = 1, rot = s.baseRot + timeSec * s.spin * 0.24;
+
+      if (finaleReturn > 0.01) {
+        const e = easeOutCubic(finaleReturn);
+        px = startX + (1 - e) * (cx - startX) * 0.22;
+        py = startY + (1 - e) * (cy - startY) * 0.18;
+        sc = 0.78 + e * 0.22;
+        alpha = e * (0.68 + s.depth * 0.30);
+        rot = s.baseRot + p * s.spin * 2.5 + timeSec * s.spin * 0.18;
+      } else {
+        const e = easeInCubic(tDrop);
+        const arc = Math.sin(tDrop * Math.PI) * unit * 0.28 * s.spiralSign;
+        px = startX + (hopperX - startX) * e + arc * (1 - e * 0.65);
+        py = startY + (hopperY - startY) * e - Math.sin(tDrop * Math.PI) * unit * 0.10;
+        sc = 1 - e * 0.72;
+        alpha = Math.min(1, 0.72 + s.depth * 0.28) * (1 - smooth(clamp01((tDrop - 0.76) / 0.24)));
+        rot = s.baseRot + tDrop * s.spin * 4.8 + timeSec * s.spin * 0.22;
+      }
+      if (alpha <= 0.02) continue;
+
+      const drawSize = Math.min(cW, cH) * s.size * sc;
+      const aspect = im.naturalWidth / Math.max(1, im.naturalHeight);
+      const dw = drawSize;
+      const dh = drawSize / aspect;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = 'rgba(255, 162, 48, 0.20)';
+      ctx.shadowBlur = 10 * s.depth;
+      ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.restore();
+    }
+
+    // ─── Draw Front Hopper Lip OVER Falling Spices so they visually drop INSIDE! ───
+    ctx.save();
+    ctx.globalAlpha = millAlpha;
+    drawHopperFront(mx, my, unit);
+    ctx.restore();
+
+    // ─── Organic Feathered Powder Pour From Chute (Act 04 -> 05) ───
+    const pourAlpha = smooth(clamp01((p - 0.58) / 0.16));
+    if (pourAlpha > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const chuteY = anchors.chuteY;
+      const streamH = Math.max(cH - chuteY, unit * 0.72);
+
+      // Soft multi-layer radial mist plume (no hard straight trapezoid lines!)
+      for (let k = 0; k < 5; k++) {
+        const t = k / 4;
+        const py = chuteY + t * streamH * 0.78;
+        const rx = unit * (0.14 + t * 0.42);
+        const ry = unit * (0.16 + t * 0.30);
+        const mist = ctx.createRadialGradient(mx, py, ry * 0.1, mx, py, Math.max(rx, ry));
+        const a = pourAlpha * (0.34 - t * 0.05);
+        mist.addColorStop(0, `rgba(246, 178, 42, ${a.toFixed(3)})`);
+        mist.addColorStop(0.45, `rgba(214, 72, 18, ${(a * 0.65).toFixed(3)})`);
+        mist.addColorStop(1, 'rgba(160, 32, 8, 0)');
+        ctx.save();
+        ctx.translate(mx, py);
+        ctx.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+        ctx.fillStyle = mist;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(rx, ry), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Soft falling spice grains & micro dust
+      for (let i = 0; i < pourParticles.length; i++) {
+        const g = pourParticles[i];
+        const t = (g.phase + p * 3.4 * g.speed + timeSec * 0.38 * g.speed) % 1;
+        const py = chuteY + t * streamH;
+        const spreadW = unit * (0.09 + Math.pow(t, 1.35) * 0.46 * g.spread);
+        const px = mx + g.lane * spreadW + Math.sin(timeSec * 2 + g.phase * 9) * 5 * t;
+        ctx.globalAlpha = g.alpha * pourAlpha * (1 - t * 0.72);
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(px, py, g.size * (g.isSoft ? 1.5 : 0.9), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ─── Foreground Organic Soft Powder Specks (NO square confetti!) ───
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fxCtx.clearRect(0, 0, cW, cH);
+    if (p > 0.35) {
+      const maxR = Math.max(cW, cH) * 0.68;
+      const settleAlpha = 1 - 0.35 * smooth(clamp01((p - 0.78) / 0.22));
+      for (let i = 0; i < blastParticles.length; i++) {
+        const pt = blastParticles[i];
+        const local = clamp01((p - 0.35 - pt.delay * 0.42) / 0.56);
+        if (local <= 0) continue;
+        const dist = easeOutExpo(local) * pt.speed * maxR * pt.drag;
+        const px = cx + Math.cos(pt.angle) * dist;
+        const py = cy + Math.sin(pt.angle) * dist + local * local * pt.gravity * cH;
+        if (px < -10 || px > cW + 10 || py < -10 || py > cH + 10) continue;
+
+        const fade = Math.min(1, local * 4.5) * (1 - 0.3 * smooth(clamp01((local - 0.65) / 0.35))) * settleAlpha;
+        fxCtx.globalAlpha = pt.alpha * fade;
+        fxCtx.fillStyle = pt.color;
+        fxCtx.beginPath();
+        fxCtx.arc(px, py, pt.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+    }
+    drawAmbientMotes(timeSec);
+  }
+
+  function drawAmbientMotes(timeSec) {
+    for (let i = 0; i < ambientMotes.length; i++) {
+      const m = ambientMotes[i];
+      const mx = ((m.x + timeSec * m.vx) % 1 + 1) % 1 * cW;
+      const my = ((m.y + timeSec * m.vy) % 1 + 1) % 1 * cH;
+      fxCtx.globalAlpha = m.alpha * (0.6 + 0.4 * Math.sin(timeSec * 1.5 + m.phase));
+      fxCtx.fillStyle = m.color;
+      fxCtx.beginPath();
+      fxCtx.arc(mx, my, m.r, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+  }
+
+  function updateUI(p) {
+    if (lineFill) lineFill.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (cue) cue.classList.toggle('hidden', p > 0.06);
+    const actIdx = p < 0.20 ? 0 : p < 0.42 ? 1 : p < 0.65 ? 2 : p < 0.86 ? 3 : 4;
+    if (actIdx !== activeAct) {
+      activeAct = actIdx;
+      acts.forEach((el, i) => el.classList.toggle('active', i === actIdx));
+      ticks.forEach((el, i) => el.classList.toggle('active', i <= actIdx));
+    }
+  }
+
+  function loop(ts) {
+    if (!running) return;
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    if (!usingGSAP) {
+      const r = section.getBoundingClientRect();
+      const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      targetP = clamp01(-r.top / maxScroll);
+      document.body.classList.toggle('in-stone-grind', r.top <= 4 && r.bottom >= window.innerHeight - 4);
+    }
+
+    renderP += (targetP - renderP) * Math.min(1, dt * (usingGSAP ? 11 : 8.5));
+    drawScene(renderP, ts / 1000);
+    updateUI(renderP);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startLoop() {
+    if (running || reduced) return;
+    running = true;
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function stopLoop() {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+  }
+
+  function initScrollControl() {
+    if (reduced) {
+      renderP = 0.72;
+      drawScene(0.72, 0);
+      updateUI(1);
+      return;
+    }
+
+    if (window.gsap && window.ScrollTrigger) {
+      usingGSAP = true;
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=360%',
+        pin: true,
+        scrub: 0.65,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: self => { targetP = self.progress; },
+        onToggle: self => {
+          document.body.classList.toggle('in-stone-grind', self.isActive);
+          if (self.isActive) startLoop();
+        }
+      });
+    } else {
+      usingGSAP = false;
+      section.classList.add('sg-fallback-mode');
+    }
+
+    new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) startLoop();
+      else stopLoop();
+    }, { rootMargin: '250px 0px' }).observe(section);
+  }
+
+  window.addEventListener('resize', () => {
+    resize();
+    if (window.ScrollTrigger && usingGSAP) window.ScrollTrigger.refresh();
+  });
+
+  resize();
+  updateUI(0);
+  loadAllAssets().then(() => {
+    drawScene(reduced ? 0.72 : renderP, 0);
+  });
+
+  if (document.readyState === 'complete') initScrollControl();
+  else window.addEventListener('load', initScrollControl, { once: true });
 })();
 </script>
 </body>
