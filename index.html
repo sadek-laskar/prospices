@@ -2163,6 +2163,28 @@ body.in-stone-grind #back-top { opacity: 0 !important; pointer-events: none !imp
 .process-icon{color:#fff}
 .process-icon .pro-icon{width:38px;height:38px}
 </style>
+<style>
+/* Speed and repeat for each step (step 01 is child 2, after the line) */
+.process-step:nth-child(2):hover .pro-icon { animation: grow 0.9s ease infinite alternate; transform-origin: bottom; }
+.process-step:nth-child(3):hover .pro-icon { animation: twinkle 0.8s ease-in-out infinite; }
+.process-step:nth-child(4):hover .pro-icon { animation: spin 2s linear infinite; }
+.process-step:nth-child(5):hover .pro-icon { animation: tilt 1s ease-in-out infinite; transform-origin: bottom; }
+.process-step:nth-child(6):hover .pro-icon { animation: bounce 0.7s ease infinite; }
+.process-step:nth-child(7):hover .pro-icon { animation: drive 1.2s ease-in-out infinite; }
+
+/* The movements */
+@keyframes grow    { from { transform: scale(0.8); } to { transform: scale(1.15); } }
+@keyframes twinkle { 50% { transform: scale(1.25) rotate(15deg); opacity: 0.6; } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes tilt    { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+@keyframes bounce  { 50% { transform: translateY(-8px); } }
+@keyframes drive   { 0%, 100% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+
+/* Respect visitors who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+  .process-step:hover .pro-icon { animation: none !important; }
+}
+</style>
 </head>
 <body>
 
