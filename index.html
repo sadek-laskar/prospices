@@ -3479,7 +3479,7 @@ document.querySelectorAll('.product-btn').forEach(btn => {
   }
 })();
 
-// ─── CINEMATIC FLYING SPICES → REAL GRINDER → EXPLOSION ───
+// ─── CINEMATIC FLYING SPICES → EMPTY-TO-FULL REAL GRINDER → EXPLOSION ───
 (function () {
   const section = document.getElementById('stone-grind');
   const viewport = document.getElementById('sgViewport');
@@ -3498,16 +3498,17 @@ document.querySelectorAll('.product-btn').forEach(btn => {
   const ctx = canvas.getContext('2d', { alpha: false });
   const fxCtx = dustCanvas.getContext('2d');
 
-  // 100% REAL PHOTOGRAPHY ASSETS (zero synthetic drawn machine!)
+  // 100% REAL PHOTOGRAPHY — pixel-aligned EMPTY & FULL grinder pair!
   const ASSET_URLS = {
-    grinder:   'assets/spices/grinder.png',
-    explosion: 'assets/spices/explosion.jpg',
-    chilli:    'assets/spices/chilli.png',
-    turmeric:  'assets/spices/turmeric.png',
-    anise:     'assets/spices/anise.png',
-    garlic:    'assets/spices/garlic.png',
-    cardamom:  'assets/spices/cardamom.png',
-    cinnamon:  'assets/spices/cinnamon.png'
+    grinderEmpty: 'assets/spices/grinder_empty.png',
+    grinderFull:  'assets/spices/grinder_full.png',
+    explosion:    'assets/spices/explosion.jpg',
+    chilli:       'assets/spices/chilli.png',
+    turmeric:     'assets/spices/turmeric.png',
+    anise:        'assets/spices/anise.png',
+    garlic:       'assets/spices/garlic.png',
+    cardamom:     'assets/spices/cardamom.png',
+    cinnamon:     'assets/spices/cinnamon.png'
   };
   const SPICE_KEYS = ['chilli', 'turmeric', 'anise', 'garlic', 'cardamom', 'cinnamon'];
   const imgs = {};
@@ -3531,28 +3532,29 @@ document.querySelectorAll('.product-btn').forEach(btn => {
   let seed = 44711;
   const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 
-  // Hand-measured normalized anchor points on grinder.png (1280x853)
-  const GRINDER_ANCHORS = {
-    hopperX: 0.52,  hopperY: 0.145,   // Center of spice pile inside stainless hopper
-    drumX:   0.585, drumY:   0.52,    // Front grinding chamber face
-    chuteX:  0.62,  chuteY:  0.635,   // Discharge spout mouth
-    bowlX:   0.655, bowlY:   0.875,   // Catch bowl masala peak
-    baseX:   0.50,  baseY:   0.945    // Ground contact shadow line
+  // Measured normalized anchors on aligned 797x968 grinder_empty.png / grinder_full.png
+  const A = {
+    hopperX: 0.509, hopperY: 0.175,
+    hopperBandBot: 0.215,
+    drumX:   0.60,  drumY:   0.525,
+    chuteX:  0.655, chuteY:  0.640,
+    bowlX:   0.715, bowlY:   0.855,
+    pourTop: 0.575,
+    baseX:   0.46,  baseY:   0.945
   };
 
-  // Curated hero orbit slots (clear of fixed navbar & bottom-left editorial copy)
+  // Hero spices cleanly clear of navbar, bottom-left copy, AND dark electric motor fins
   const HERO_SLOTS = [
-    { x: 0.24, y: 0.24, key: 'chilli',   s: 0.105 },
-    { x: 0.84, y: 0.24, key: 'anise',    s: 0.104 },
-    { x: 0.89, y: 0.45, key: 'turmeric', s: 0.112 },
-    { x: 0.18, y: 0.43, key: 'garlic',   s: 0.095 },
-    { x: 0.87, y: 0.67, key: 'cinnamon', s: 0.105 },
-    { x: 0.35, y: 0.19, key: 'cardamom', s: 0.080 },
-    { x: 0.76, y: 0.18, key: 'chilli',   s: 0.088 },
-    { x: 0.90, y: 0.80, key: 'cardamom', s: 0.075 }
+    { x: 0.28, y: 0.22, key: 'chilli',   s: 0.098 },
+    { x: 0.85, y: 0.22, key: 'anise',    s: 0.100 },
+    { x: 0.90, y: 0.42, key: 'turmeric', s: 0.108 },
+    { x: 0.14, y: 0.36, key: 'garlic',   s: 0.090 },
+    { x: 0.88, y: 0.64, key: 'cinnamon', s: 0.102 },
+    { x: 0.38, y: 0.18, key: 'cardamom', s: 0.076 },
+    { x: 0.77, y: 0.17, key: 'chilli',   s: 0.084 },
+    { x: 0.91, y: 0.79, key: 'cardamom', s: 0.072 }
   ];
 
-  // 22 real photorealistic whole spices floating -> accelerating into the real steel hopper!
   const wholeSpices = Array.from({ length: 22 }, (_, i) => {
     const isHero = i < HERO_SLOTS.length;
     const slot = isHero ? HERO_SLOTS[i] : null;
@@ -3565,16 +3567,16 @@ document.querySelectorAll('.product-btn').forEach(btn => {
         const a = rand() * Math.PI * 2;
         const rx = 0.22 + rand() * 0.25;
         const ry = 0.15 + rand() * 0.22;
-        homeX = 0.56 + Math.cos(a) * rx;
+        homeX = 0.58 + Math.cos(a) * rx;
         homeY = 0.42 + Math.sin(a) * ry;
         const inNav = homeY < 0.17;
         const inText = homeX < 0.38 && homeY > 0.56;
-        const inMachine = homeX > 0.42 && homeX < 0.74 && homeY > 0.26 && homeY < 0.82;
+        const inMachine = homeX > 0.44 && homeX < 0.76 && homeY > 0.26 && homeY < 0.84;
         if (!inNav && !inText && !inMachine) break;
       }
       size = 0.052 + rand() * 0.048;
     }
-    const side = homeX < 0.56 ? -1 : 1;
+    const side = homeX < 0.58 ? -1 : 1;
     const depth = isHero ? 0.95 : 0.48 + rand() * 0.56;
     return {
       key, isHero, depth, homeX, homeY, size,
@@ -3582,13 +3584,12 @@ document.querySelectorAll('.product-btn').forEach(btn => {
       spin: (rand() - 0.5) * 1.1,
       floatPhase: rand() * Math.PI * 2,
       floatAmp: 6 + rand() * 10,
-      dropStart: 0.14 + (i / 22) * 0.21,
-      dropDur: 0.15 + rand() * 0.05,
+      dropStart: 0.12 + (i / 22) * 0.22,
+      dropDur: 0.14 + rand() * 0.05,
       spiralSign: side * (0.4 + rand() * 0.4)
     };
   }).sort((a, b) => a.depth - b.depth);
 
-  // Soft organic golden-turmeric & crimson spice powder dust specks (zero rectangles!)
   const POWDER_COLORS = [
     '#f6c22e', '#f29f1a', '#e36418', '#cf2c14', '#a8180a',
     '#ffdc6e', '#f5841f', '#bf4516', '#f2c77c', '#8e4d18'
@@ -3609,7 +3610,6 @@ document.querySelectorAll('.product-btn').forEach(btn => {
     };
   });
 
-  // Live animated shimmering masala sparks animating along the real chute -> bowl stream!
   const pourParticles = Array.from({ length: 240 }, () => ({
     lane: (rand() - 0.5) * 2,
     phase: rand(),
@@ -3617,16 +3617,6 @@ document.querySelectorAll('.product-btn').forEach(btn => {
     size: 0.9 + rand() * 2.2,
     color: POWDER_COLORS[(rand() * 6) | 0],
     alpha: 0.38 + rand() * 0.52
-  }));
-
-  // Rising golden aroma wisps floating upward off the catch bowl
-  const aromaWisps = Array.from({ length: 40 }, () => ({
-    xOff: (rand() - 0.5) * 0.14,
-    phase: rand(),
-    speed: 0.22 + rand() * 0.25,
-    r: 1.4 + rand() * 3.2,
-    alpha: 0.10 + rand() * 0.22,
-    color: rand() > 0.35 ? '#f7c966' : '#e6782a'
   }));
 
   const ambientMotes = Array.from({ length: 34 }, () => ({
@@ -3662,7 +3652,7 @@ document.querySelectorAll('.product-btn').forEach(btn => {
             loader.classList.toggle('visible', loadedCount < totalAssets);
             if (loadedCount < totalAssets) loader.textContent = `Loading spices ${loadedCount}/${totalAssets}`;
           }
-          if (key === 'grinder' && poster) poster.style.opacity = '0';
+          if (key === 'grinderEmpty' && poster) poster.style.opacity = '0';
           resolve(im);
         };
         if (im.decode) im.decode().then(done).catch(done);
@@ -3675,157 +3665,192 @@ document.querySelectorAll('.product-btn').forEach(btn => {
 
   function drawScene(p, timeSec) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Pure dramatic pitch-black cinema background
     ctx.fillStyle = '#040202';
     ctx.fillRect(0, 0, cW, cH);
 
-    const gImg = imgs.grinder;
+    const gEmpty = imgs.grinderEmpty;
+    const gFull  = imgs.grinderFull;
+    const refImg = gFull || gEmpty;
     const isDesktop = cW > 900;
 
-    // Compute exact grinder bounding box keeping generous navbar & mobile copy clearance
-    const gAspect = gImg ? (gImg.naturalWidth / Math.max(1, gImg.naturalHeight)) : 1.5;
+    // Shared exact bounding box so EMPTY & FULL never shift a single pixel!
+    const gAspect = refImg ? (refImg.naturalWidth / Math.max(1, refImg.naturalHeight)) : 0.823;
+    const camZoom = 0.96 + Math.sin(smooth(clamp01(p)) * Math.PI) * 0.05;
     let drawH, drawW, drawX, drawY;
-    const camZoom = 0.96 + Math.sin(smooth(clamp01(p)) * Math.PI) * 0.06;
     if (isDesktop) {
-      drawH = Math.min(cH * 0.72, cW * 0.56 / gAspect) * camZoom;
+      drawH = Math.min(cH * 0.68, cW * 0.44 / gAspect) * camZoom;
       drawW = drawH * gAspect;
-      drawX = cW * 0.56 - drawW * 0.50;
-      drawY = cH * 0.535 - drawH * 0.50;
+      drawX = cW * 0.61 - drawW * 0.50;
+      drawY = cH * 0.555 - drawH * 0.50;
     } else {
-      drawW = cW * 1.18 * camZoom;
+      drawW = Math.min(cW * 0.84, cH * 0.52 * gAspect) * camZoom;
       drawH = drawW / gAspect;
       drawX = cW * 0.50 - drawW * 0.50;
       drawY = cH * 0.445 - drawH * 0.50;
     }
 
-    // Subtle heavy-motor vibration strictly during peak crushing (0.34 -> 0.64)
-    const impactShake = smooth(clamp01((p - 0.34) / 0.10)) * (1 - smooth(clamp01((p - 0.62) / 0.14)));
+    // Subtle heavy-motor torque vibration strictly during peak milling (0.36 -> 0.64)
+    const impactShake = smooth(clamp01((p - 0.36) / 0.10)) * (1 - smooth(clamp01((p - 0.62) / 0.14)));
     const shakeX = impactShake * Math.sin(timeSec * 46) * 2.4;
     const shakeY = impactShake * Math.cos(timeSec * 58) * 2.0;
-
     const gx = drawX + shakeX;
     const gy = drawY + shakeY;
 
-    // Real-pixel anchor coordinates mapped straight from grinder.png!
-    const hopX   = gx + drawW * GRINDER_ANCHORS.hopperX;
-    const hopY   = gy + drawH * GRINDER_ANCHORS.hopperY;
-    const drumX  = gx + drawW * GRINDER_ANCHORS.drumX;
-    const drumY  = gy + drawH * GRINDER_ANCHORS.drumY;
-    const chuteX = gx + drawW * GRINDER_ANCHORS.chuteX;
-    const chuteY = gy + drawH * GRINDER_ANCHORS.chuteY;
-    const bowlX  = gx + drawW * GRINDER_ANCHORS.bowlX;
-    const bowlY  = gy + drawH * GRINDER_ANCHORS.bowlY;
-    const baseX  = gx + drawW * GRINDER_ANCHORS.baseX;
-    const baseY  = gy + drawH * GRINDER_ANCHORS.baseY;
+    const hopX   = gx + drawW * A.hopperX;
+    const hopY   = gy + drawH * A.hopperY;
+    const drumX  = gx + drawW * A.drumX;
+    const drumY  = gy + drawH * A.drumY;
+    const chuteX = gx + drawW * A.chuteX;
+    const chuteY = gy + drawH * A.chuteY;
+    const bowlX  = gx + drawW * A.bowlX;
+    const bowlY  = gy + drawH * A.bowlY;
+    const baseX  = gx + drawW * A.baseX;
+    const baseY  = gy + drawH * A.baseY;
 
-    const blastP = clamp01((p - 0.36) / 0.38);
-    const heatGlow = smooth(clamp01((p - 0.30) / 0.18)) * (1 - 0.40 * clamp01((p - 0.80) / 0.20));
+    // Choreographed progress phases:
+    //   hopperFill : 0.16 -> 0.44  (empty hopper progressively fills with real spices!)
+    //   pourReveal : 0.44 -> 0.68  (powder starts pouring out of empty chute into bowl!)
+    const hopperFill = smooth(clamp01((p - 0.16) / 0.28));
+    const pourReveal = smooth(clamp01((p - 0.42) / 0.26));
+    const blastP     = clamp01((p - 0.36) / 0.38);
+    const heatGlow   = smooth(clamp01((p - 0.32) / 0.18)) * (1 - 0.42 * clamp01((p - 0.80) / 0.20));
 
-    // ─── Warm Studio Backlight Halo Behind Real Grinder ───
+    // ─── Warm Studio Backlight Halo ───
     const bgGlow = ctx.createRadialGradient(drumX, drumY, drawH * 0.08, drumX, drumY, Math.max(cW, cH) * 0.56);
-    const glowInt = 0.20 + blastP * 0.24 * (1 - 0.32 * clamp01((p - 0.80) / 0.20));
-    bgGlow.addColorStop(0, `rgba(255, 174, 62, ${(glowInt * 0.92).toFixed(3)})`);
-    bgGlow.addColorStop(0.32, `rgba(210, 82, 18, ${(glowInt * 0.65).toFixed(3)})`);
-    bgGlow.addColorStop(0.68, `rgba(92, 20, 6, ${(glowInt * 0.30).toFixed(3)})`);
+    const glowInt = 0.18 + blastP * 0.24 * (1 - 0.35 * clamp01((p - 0.78) / 0.22));
+    bgGlow.addColorStop(0, `rgba(255, 174, 62, ${(glowInt * 0.90).toFixed(3)})`);
+    bgGlow.addColorStop(0.32, `rgba(210, 82, 18, ${(glowInt * 0.62).toFixed(3)})`);
+    bgGlow.addColorStop(0.68, `rgba(92, 20, 6, ${(glowInt * 0.28).toFixed(3)})`);
     bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, cW, cH);
 
-    // Subtle soft reflective studio floor beneath grinder feet
-    const floorGlow = ctx.createRadialGradient(baseX, baseY, drawW * 0.05, baseX, baseY, drawW * 0.42);
+    // Subtle reflective floor shadow beneath machine feet
+    const floorGlow = ctx.createRadialGradient(baseX, baseY, drawW * 0.05, baseX, baseY, drawW * 0.48);
     floorGlow.addColorStop(0, 'rgba(212, 150, 58, 0.14)');
     floorGlow.addColorStop(0.6, 'rgba(110, 54, 18, 0.05)');
     floorGlow.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save();
     ctx.translate(baseX, baseY);
-    ctx.scale(1, 0.18);
+    ctx.scale(1, 0.16);
     ctx.fillStyle = floorGlow;
     ctx.beginPath();
-    ctx.arc(0, 0, drawW * 0.42, 0, Math.PI * 2);
+    ctx.arc(0, 0, drawW * 0.48, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // ─── REAL PHOTOREALISTIC EXPLOSION BEHIND GRINDER (screen blend!) ───
+    // ─── REAL PHOTOREALISTIC EXPLOSION BEHIND GRINDER ───
     const expImg = imgs.explosion;
-    if (expImg && p > 0.32) {
-      const expIn = easeOutExpo(clamp01((p - 0.32) / 0.32));
-      const settle = 1 - 0.42 * smooth(clamp01((p - 0.68) / 0.26));
-      const expFade = smooth(clamp01((p - 0.32) / 0.10)) * settle;
-      const baseSize = Math.max(cW, cH) * (0.30 + expIn * 0.86);
+    if (expImg && p > 0.34) {
+      const expIn = easeOutExpo(clamp01((p - 0.34) / 0.30));
+      const settle = 1 - 0.66 * smooth(clamp01((p - 0.64) / 0.28));
+      const expFade = smooth(clamp01((p - 0.34) / 0.10)) * settle;
+      const baseSize = Math.max(cW, cH) * (0.28 + expIn * 0.84);
       const eAspect = expImg.naturalWidth / Math.max(1, expImg.naturalHeight);
       const dw = baseSize;
       const dh = baseSize / eAspect;
 
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-
       ctx.save();
       ctx.translate(drumX, drumY);
       ctx.rotate(-0.14 + blastP * 0.24);
-      ctx.globalAlpha = expFade * 0.48;
+      ctx.globalAlpha = expFade * 0.46;
       ctx.drawImage(expImg, -dw * 0.56, -dh * 0.56, dw * 1.12, dh * 1.12);
       ctx.restore();
 
       ctx.save();
       ctx.translate(drumX + shakeX * 0.4, drumY + shakeY * 0.4);
       ctx.rotate(blastP * 0.12);
-      ctx.globalAlpha = Math.min(1, expFade * 0.96);
+      ctx.globalAlpha = Math.min(1, expFade * 0.94);
       ctx.drawImage(expImg, -dw * 0.5, -dh * 0.5, dw, dh);
       ctx.restore();
-
       ctx.restore();
     }
 
-    // ─── DRAW REAL INDUSTRIAL GRINDER PHOTOGRAPH (`grinder.png`) ───
-    if (gImg) {
-      const millAlpha = 0.72 + 0.28 * smooth(clamp01((p - 0.04) / 0.16));
+    // ─── STAGE 1: DRAW EMPTY GRINDER BASE (always solid, zero shift!) ───
+    if (gEmpty) {
       ctx.save();
-      ctx.globalAlpha = millAlpha;
-      // Subtle warm drop glow separating the dark steel motor off pitch black
-      ctx.shadowColor = `rgba(255, 168, 60, ${(0.18 + heatGlow * 0.30).toFixed(2)})`;
-      ctx.shadowBlur = 28;
-      ctx.drawImage(gImg, gx, gy, drawW, drawH);
+      ctx.shadowColor = `rgba(255, 168, 60, ${(0.16 + heatGlow * 0.28).toFixed(2)})`;
+      ctx.shadowBlur = 26;
+      ctx.drawImage(gEmpty, gx, gy, drawW, drawH);
       ctx.restore();
-
-      // Subtle warm golden pulse overlay right over the steel grinding drum face during crushing
-      if (heatGlow > 0.04) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        const dGlow = ctx.createRadialGradient(drumX, drumY, 4, drumX, drumY, drawH * 0.20);
-        dGlow.addColorStop(0, `rgba(255, 186, 56, ${(heatGlow * 0.38).toFixed(3)})`);
-        dGlow.addColorStop(0.55, `rgba(220, 82, 18, ${(heatGlow * 0.18).toFixed(3)})`);
-        dGlow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = dGlow;
-        ctx.beginPath();
-        ctx.arc(drumX, drumY, drawH * 0.20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
     }
 
-    // ─── Golden Suction Streamlines Guiding Spices Into Real Hopper (Act 02) ───
-    const suckGlow = smooth(clamp01((p - 0.12) / 0.10)) * (1 - smooth(clamp01((p - 0.40) / 0.10)));
+    // ─── STAGE 2: MASK-REVEAL FULL SPICE PILE RISING INSIDE HOPPER (0.16 -> 0.44)! ───
+    if (gFull && hopperFill > 0.01) {
+      const bandBottomPx = drawH * A.hopperBandBot;
+      const revealH = bandBottomPx * hopperFill;
+      const revealY = gy + bandBottomPx - revealH;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(gx, revealY, drawW, revealH);
+      ctx.clip();
+      ctx.globalAlpha = Math.min(1, hopperFill * 1.25);
+      ctx.drawImage(gFull, gx, gy, drawW, drawH);
+      ctx.restore();
+    }
+
+    // ─── STAGE 3: MASK-REVEAL POURING POWDER & BOWL COMING OUT OF CHUTE (0.42 -> 0.68)! ───
+    if (gFull && pourReveal > 0.01) {
+      const pTopY = gy + drawH * A.pourTop;
+      const pBotH = drawH * (1 - A.pourTop);
+      ctx.save();
+      // Gently reveal the steel bowl & pouring spice stream top-down!
+      ctx.beginPath();
+      ctx.rect(gx + drawW * 0.44, pTopY, drawW * 0.58, pBotH * easeOutCubic(pourReveal));
+      ctx.clip();
+      ctx.globalAlpha = Math.min(1, pourReveal * 1.3);
+      ctx.drawImage(gFull, gx, gy, drawW, drawH);
+      ctx.restore();
+    }
+
+    // Cross-settle cleanly into crisp full grinder once both hopper & pour are complete
+    if (gFull && pourReveal > 0.85) {
+      ctx.save();
+      ctx.globalAlpha = smooth(clamp01((pourReveal - 0.85) / 0.15));
+      ctx.drawImage(gFull, gx, gy, drawW, drawH);
+      ctx.restore();
+    }
+
+    // Subtle warm golden milling glow on drum face during crushing
+    if (heatGlow > 0.04) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const dGlow = ctx.createRadialGradient(drumX, drumY, 4, drumX, drumY, drawH * 0.19);
+      dGlow.addColorStop(0, `rgba(255, 186, 56, ${(heatGlow * 0.36).toFixed(3)})`);
+      dGlow.addColorStop(0.55, `rgba(220, 82, 18, ${(heatGlow * 0.16).toFixed(3)})`);
+      dGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = dGlow;
+      ctx.beginPath();
+      ctx.arc(drumX, drumY, drawH * 0.19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ─── Golden Suction Streamlines Guiding Spices Into Empty Hopper (Act 02) ───
+    const suckGlow = smooth(clamp01((p - 0.10) / 0.10)) * (1 - smooth(clamp01((p - 0.40) / 0.10)));
     if (suckGlow > 0.02) {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 5; i++) {
-        const sX = hopX + (i - 2) * drawW * 0.065;
+        const sX = hopX + (i - 2) * drawW * 0.095;
         const topY = Math.max(40, hopY - drawH * 0.32);
         const sGrad = ctx.createLinearGradient(sX, topY, hopX, hopY + 8);
-        sGrad.addColorStop(0, 'rgba(255, 198, 90, 0)');
-        sGrad.addColorStop(0.65, `rgba(255, 174, 62, ${(0.22 * suckGlow).toFixed(3)})`);
-        sGrad.addColorStop(1, 'rgba(255, 224, 140, 0)');
+        sGrad.addColorStop(0, 'rgba(255, 210, 110, 0)');
+        sGrad.addColorStop(0.55, `rgba(255, 178, 62, ${(0.42 * suckGlow).toFixed(3)})`);
+        sGrad.addColorStop(1, 'rgba(255, 232, 160, 0)');
         ctx.strokeStyle = sGrad;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.moveTo(sX + Math.sin(timeSec * 2.8 + i) * 6, topY);
-        ctx.quadraticCurveTo(sX * 0.45 + hopX * 0.55, (topY + hopY) * 0.52, hopX + (i - 2) * drawW * 0.015, hopY + 8);
+        ctx.quadraticCurveTo(sX * 0.45 + hopX * 0.55, (topY + hopY) * 0.52, hopX + (i - 2) * drawW * 0.02, hopY + 8);
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // ─── REAL PHOTOREALISTIC WHOLE SPICES FLYING INTO REAL HOPPER! ───
+    // ─── REAL WHOLE SPICES FLYING INTO THE EMPTY HOPPER! ───
     for (let i = 0; i < wholeSpices.length; i++) {
       const s = wholeSpices[i];
       const im = imgs[s.key];
@@ -3851,7 +3876,7 @@ document.querySelectorAll('.product-btn').forEach(btn => {
         rot = s.baseRot + p * s.spin * 2.4 + timeSec * s.spin * 0.18;
       } else {
         const e = easeInCubic(tDrop);
-        const arc = Math.sin(tDrop * Math.PI) * drawW * 0.14 * s.spiralSign;
+        const arc = Math.sin(tDrop * Math.PI) * drawW * 0.16 * s.spiralSign;
         px = startX + (hopX - startX) * e + arc * (1 - e * 0.65);
         py = startY + (hopY - startY) * e - Math.sin(tDrop * Math.PI) * drawH * 0.08;
         sc = 1 - e * 0.70;
@@ -3862,65 +3887,65 @@ document.querySelectorAll('.product-btn').forEach(btn => {
 
       const drawSize = Math.min(cW, cH) * s.size * sc;
       const aspect = im.naturalWidth / Math.max(1, im.naturalHeight);
-      const dw = drawSize;
-      const dh = drawSize / aspect;
-
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(rot);
       ctx.globalAlpha = alpha;
       ctx.shadowColor = 'rgba(255, 162, 48, 0.24)';
       ctx.shadowBlur = 12 * s.depth;
-      ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.drawImage(im, -drawSize * 0.5, -(drawSize / aspect) * 0.5, drawSize, drawSize / aspect);
       ctx.restore();
     }
 
-    // ─── LIVE SHIMMERING POWDER CASCADE ANIMATING THE REAL CHUTE -> BOWL POUR! ───
-    const pourAlpha = smooth(clamp01((p - 0.36) / 0.20));
-    if (pourAlpha > 0.02) {
+    // ─── LIVE SHIMMERING POWDER CASCADE & CURLING AROMA WISPS! ───
+    if (pourReveal > 0.18) {
+      const pAlpha = smooth(clamp01((pourReveal - 0.18) / 0.35));
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < pourParticles.length; i++) {
         const g = pourParticles[i];
         const t = (g.phase + p * 3.6 * g.speed + timeSec * 0.55 * g.speed) % 1;
-        // Follow the real curved discharge chute stream into the steel bowl!
         const cxAtT = chuteX + (bowlX - chuteX) * Math.pow(t, 0.9);
         const cyAtT = chuteY + (bowlY - chuteY) * t;
-        const spreadX = drawW * (0.018 + t * 0.048);
+        const spreadX = drawW * (0.022 + t * 0.068);
         const px = cxAtT + g.lane * spreadX + Math.sin(timeSec * 3 + g.phase * 12) * 3 * t;
-        const py = cyAtT;
-        ctx.globalAlpha = g.alpha * pourAlpha * Math.sin(t * Math.PI);
+        ctx.globalAlpha = g.alpha * pAlpha * Math.sin(t * Math.PI);
         ctx.fillStyle = g.color;
         ctx.beginPath();
-        ctx.arc(px, py, g.size, 0, Math.PI * 2);
+        ctx.arc(px, cyAtT, g.size, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Delicate sunlit golden dust wisps rising off the real steel bowl
+      // Smooth curling sunlit aroma steam wisps above the catch bowl
       const wispAlpha = smooth(clamp01((p - 0.52) / 0.18));
-      for (let i = 0; i < aromaWisps.length; i++) {
-        const w = aromaWisps[i];
-        const t = (w.phase + timeSec * w.speed) % 1;
-        const px = bowlX + w.xOff * drawW + Math.sin(timeSec * 1.4 + w.phase * 9) * 14 * t;
-        const py = bowlY - t * drawH * 0.26;
-        ctx.globalAlpha = w.alpha * wispAlpha * Math.sin(t * Math.PI);
-        ctx.fillStyle = w.color;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const cycle = (i * 0.17 + timeSec * (0.28 + (i % 3) * 0.06)) % 1;
+        const fade = Math.sin(cycle * Math.PI) * wispAlpha * 0.24;
+        if (fade <= 0.01) continue;
+        const bx = bowlX + (i - 2.5) * drawW * 0.032;
+        const sy = bowlY - cycle * drawH * 0.05;
+        const h = drawH * (0.14 + cycle * 0.10);
+        const sway = Math.sin(timeSec * 1.6 + i * 1.3) * drawW * 0.032;
+        ctx.strokeStyle = `rgba(255, 214, 134, ${fade.toFixed(3)})`;
+        ctx.lineWidth = 2.2 + (1 - cycle) * 3.0;
         ctx.beginPath();
-        ctx.arc(px, py, w.r * (0.8 + t * 1.2), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(bx, sy);
+        ctx.bezierCurveTo(bx + sway, sy - h * 0.35, bx - sway * 1.2, sy - h * 0.72, bx + sway * 0.7, sy - h);
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // ─── Foreground Soft Organic Powder Burst Specks (zero rectangles!) ───
+    // ─── Foreground Soft Organic Powder Burst Specks ───
     fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fxCtx.clearRect(0, 0, cW, cH);
-    if (p > 0.34) {
+    if (p > 0.36) {
       const maxR = Math.max(cW, cH) * 0.66;
-      const settleAlpha = 1 - 0.32 * smooth(clamp01((p - 0.78) / 0.22));
+      const settleAlpha = 1 - 0.34 * smooth(clamp01((p - 0.78) / 0.22));
       for (let i = 0; i < blastParticles.length; i++) {
         const pt = blastParticles[i];
-        const local = clamp01((p - 0.34 - pt.delay * 0.42) / 0.56);
+        const local = clamp01((p - 0.36 - pt.delay * 0.42) / 0.56);
         if (local <= 0) continue;
         const dist = easeOutExpo(local) * pt.speed * maxR * pt.drag;
         const px = drumX + Math.cos(pt.angle) * dist;
@@ -3994,8 +4019,8 @@ document.querySelectorAll('.product-btn').forEach(btn => {
 
   function initScrollControl() {
     if (reduced) {
-      renderP = 0.72;
-      drawScene(0.72, 0);
+      renderP = 0.78;
+      drawScene(0.78, 0);
       updateUI(1);
       return;
     }
@@ -4036,7 +4061,7 @@ document.querySelectorAll('.product-btn').forEach(btn => {
   resize();
   updateUI(0);
   loadAllAssets().then(() => {
-    drawScene(reduced ? 0.72 : renderP, 0);
+    drawScene(reduced ? 0.78 : renderP, 0);
   });
 
   if (document.readyState === 'complete') initScrollControl();
