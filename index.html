@@ -2185,6 +2185,20 @@ body.in-stone-grind #back-top { opacity: 0 !important; pointer-events: none !imp
   .process-step:hover .pro-icon { animation: none !important; }
 }
 </style>
+/* Text zoom on hover */
+.process-num, .process-label, .process-desc {
+  transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+}
+.process-step:hover .process-num   { transform: translateY(4px) scale(1.15); }
+.process-step:hover .process-label { transform: scale(1.2); color: #FF9933; text-shadow: 0 0 14px rgba(255,153,51,0.6); }
+.process-step:hover .process-desc  { transform: translateY(4px) scale(1.08); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .process-num, .process-label, .process-desc { transition: none; }
+  .process-step:hover .process-num,
+  .process-step:hover .process-label,
+  .process-step:hover .process-desc { transform: none; }
+}
 </head>
 <body>
 
